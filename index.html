@@ -1,0 +1,521 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Fiszki – Administracja i KPA</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:system-ui,sans-serif;min-height:100vh;transition:background .2s,color .2s}
+  .dark{background:#0f0f1a;color:#e8e8f0}
+  .light{background:#f2f4ff;color:#1a1a2e}
+  .wrap{padding:16px;max-width:600px;margin:0 auto}
+  .card{border-radius:20px;padding:20px;margin-bottom:14px;border:1px solid}
+  .dark .card{background:#1a1b2e;border-color:#2a2b4e}
+  .light .card{background:#fff;border-color:#e0e4f5}
+  .btn{border:none;border-radius:12px;padding:10px 18px;cursor:pointer;font-size:15px;font-weight:600;transition:background .15s}
+  .btn-primary{background:#6366f1;color:#fff}
+  .btn-secondary{border-radius:12px;padding:10px 18px;cursor:pointer;font-size:15px;font-weight:600;border:none}
+  .dark .btn-secondary{background:#252640;color:#e8e8f0}
+  .light .btn-secondary{background:#eef0ff;color:#1a1a2e}
+  .btn-wide{width:100%;padding:16px;font-size:17px;border-radius:16px}
+  .btn-home{border-radius:20px;padding:22px 20px;font-size:19px;font-weight:700;cursor:pointer;text-align:left;display:flex;align-items:center;gap:14px;border:none;color:#fff;width:100%}
+  .progress-bar{display:flex;align-items:center;gap:10px;margin-bottom:16px}
+  .progress-track{flex:1;height:6px;border-radius:3px;overflow:hidden}
+  .dark .progress-track{background:#252640}
+  .light .progress-track{background:#e0e4ff}
+  .progress-fill{height:100%;background:#6366f1;transition:width .3s}
+  .progress-label{font-size:13px;white-space:nowrap}
+  .dark .progress-label{color:#7878a0}
+  .light .progress-label{color:#6b7280}
+  .q-label{font-size:12px;color:#6366f1;font-weight:700;margin-bottom:10px}
+  .q-text{font-size:17px;font-weight:600;line-height:1.6}
+  .answer-box{border-radius:16px;padding:16px;margin-bottom:16px}
+  .dark .answer-box{background:#0d2818;border:1px solid #166534}
+  .light .answer-box{background:#dcfce7;border:1px solid #86efac}
+  .answer-item{font-size:15px;line-height:1.7;display:flex;gap:8px}
+  .dark .answer-item{color:#22c55e}
+  .light .answer-item{color:#16a34a}
+  .opt{border-radius:14px;padding:13px 16px;margin-bottom:8px;cursor:pointer;display:flex;align-items:flex-start;gap:10px;font-size:15px;line-height:1.5;border:2px solid transparent;transition:background .15s}
+  .dark .opt{background:#252640}
+  .light .opt{background:#f0f2ff}
+  .opt-letter{font-weight:800;color:#6366f1;min-width:22px;flex-shrink:0}
+  .opt-text{flex:1}
+  .dark .opt.selected{background:#1e1f4a;border-color:#6366f1}
+  .light .opt.selected{background:#e0e4ff;border-color:#6366f1}
+  .dark .opt.correct{background:#0d2818;border-color:#22c55e}
+  .light .opt.correct{background:#dcfce7;border-color:#16a34a}
+  .dark .opt.wrong{background:#2d0f0f;border-color:#ef4444}
+  .light .opt.wrong{background:#fee2e2;border-color:#ef4444}
+  .check-label{font-weight:700;margin-bottom:6px}
+  .dark .check-label{color:#22c55e}
+  .light .check-label{color:#16a34a}
+  .result-box{text-align:center;padding:32px}
+  .result-emoji{font-size:56px;margin-bottom:12px}
+  .result-pct{font-size:42px;font-weight:800;margin-bottom:6px}
+  .result-sub{font-size:17px;margin-bottom:24px}
+  .dark .result-sub{color:#7878a0}
+  .light .result-sub{color:#6b7280}
+  .row{display:flex;gap:10px}
+  .row .btn{flex:1;padding:14px;border-radius:14px}
+  .header{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px}
+  .header-title{font-weight:700;font-size:15px}
+  .info-box{border-radius:16px;padding:16px;margin-top:28px}
+  .dark .info-box{background:#1a1b2e;border:1px solid #2a2b4e}
+  .light .info-box{background:#fff;border:1px solid #e0e4f5}
+  .info-label{font-size:13px;font-weight:600;margin-bottom:10px}
+  .dark .info-label{color:#7878a0}
+  .light .info-label{color:#6b7280}
+  .info-text{font-size:14px;line-height:1.8}
+  .hidden{display:none}
+  .icon-btn{padding:10px 12px}
+  .correct-mark{color:#22c55e;margin-right:4px}
+  .wrong-mark{color:#ef4444;margin-right:4px}
+</style>
+</head>
+<body class="dark">
+
+<div class="wrap" id="app">
+
+<!-- HOME -->
+<div id="screen-home">
+  <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:28px">
+    <div>
+      <div style="font-size:22px;font-weight:800">📋 Fiszki</div>
+      <div class="progress-label" style="margin-top:3px">Administracja & KPA • 179 pytań</div>
+    </div>
+    <button class="btn btn-secondary icon-btn" onclick="toggleDark()">☀️</button>
+  </div>
+  <div style="display:flex;flex-direction:column;gap:14px">
+    <button class="btn-home" style="background:#6366f1" onclick="startFlash()">
+      <span style="font-size:32px">🃏</span>
+      <div><div>Tryb fiszek</div><div style="font-size:13px;font-weight:400;opacity:.85;margin-top:2px">Przeglądaj pytania i odkrywaj odpowiedzi</div></div>
+    </button>
+    <button class="btn-home" style="background:#4338ca" onclick="startQuiz()">
+      <span style="font-size:32px">🧠</span>
+      <div><div>Tryb quizu</div><div style="font-size:13px;font-weight:400;opacity:.85;margin-top:2px">Wybierz odpowiedź i sprawdź wynik</div></div>
+    </button>
+  </div>
+  <div class="info-box">
+    <div class="info-label">INFO</div>
+    <div class="info-text">
+      • Pytania są w kolejności od 1 do 179<br>
+      • W quizie widzisz pełne treści odpowiedzi a/b/c/d<br>
+      • Przy kilku poprawnych odpowiedziach musisz wybrać wszystkie
+    </div>
+  </div>
+</div>
+
+<!-- FLASH -->
+<div id="screen-flash" class="hidden">
+  <div class="header">
+    <button class="btn btn-secondary" onclick="showHome()">← Wróć</button>
+    <span class="header-title">🃏 Fiszki</span>
+    <button class="btn btn-secondary icon-btn" onclick="toggleDark()">☀️</button>
+  </div>
+  <div class="progress-bar">
+    <div class="progress-track"><div class="progress-fill" id="flash-prog"></div></div>
+    <span class="progress-label" id="flash-prog-label"></span>
+  </div>
+  <div class="card">
+    <div class="q-label" id="flash-num"></div>
+    <div class="q-text" id="flash-q"></div>
+  </div>
+  <div id="flash-reveal-btn">
+    <button class="btn btn-primary btn-wide" onclick="revealFlash()">👁 Pokaż odpowiedź</button>
+  </div>
+  <div id="flash-answer" class="hidden">
+    <div class="answer-box" id="flash-ans-box"></div>
+    <div class="row">
+      <button class="btn btn-secondary" onclick="flashPrev()">← Wstecz</button>
+      <button class="btn btn-primary" onclick="flashNext()" id="flash-next-btn">Dalej →</button>
+    </div>
+  </div>
+</div>
+
+<!-- QUIZ -->
+<div id="screen-quiz" class="hidden">
+  <div class="header">
+    <button class="btn btn-secondary" onclick="showHome()">← Wróć</button>
+    <span class="header-title" id="quiz-score-label">🧠 Quiz</span>
+    <button class="btn btn-secondary icon-btn" onclick="toggleDark()">☀️</button>
+  </div>
+  <div class="progress-bar">
+    <div class="progress-track"><div class="progress-fill" id="quiz-prog"></div></div>
+    <span class="progress-label" id="quiz-prog-label"></span>
+  </div>
+  <div class="card">
+    <div class="q-label" id="quiz-num"></div>
+    <div class="q-text" id="quiz-q"></div>
+  </div>
+  <div id="quiz-opts"></div>
+  <button class="btn btn-primary btn-wide" id="quiz-check-btn" onclick="checkQuiz()" style="opacity:.4;margin-top:4px" disabled>Sprawdź</button>
+  <div id="quiz-result-box" class="hidden">
+    <div class="answer-box" style="margin-top:8px">
+      <div class="check-label">Poprawne odpowiedzi:</div>
+      <div id="quiz-correct-list"></div>
+    </div>
+    <button class="btn btn-primary btn-wide" onclick="quizNext()" id="quiz-next-btn">Następne →</button>
+  </div>
+</div>
+
+<!-- DONE -->
+<div id="screen-done" class="hidden">
+  <div class="result-box card">
+    <div class="result-emoji" id="done-emoji"></div>
+    <div style="font-size:22px;font-weight:700;margin-bottom:6px">Wynik quizu</div>
+    <div class="result-pct" id="done-pct"></div>
+    <div class="result-sub" id="done-sub"></div>
+    <div class="row">
+      <button class="btn btn-secondary" onclick="showHome()">Strona główna</button>
+      <button class="btn btn-primary" onclick="startQuiz()">Jeszcze raz</button>
+    </div>
+  </div>
+</div>
+
+</div>
+
+<script>
+const Q = [
+  {id:1,q:"Władzę ustawodawczą w RP sprawuje:",ok:["a"],opts:{a:"Sejm i Senat",b:"tylko Sejm",c:"parlament, rady gmin, rady powiatów i sejmiki województw"}},
+  {id:2,q:"Prezes Rady Ministrów:",ok:["a"],opts:{a:"sprawuje nadzór nad samorządem terytorialnym w granicach i formach określonych w Konstytucji i ustawach",b:"wydaje akty prawa miejscowego obowiązujące na terenie gminy/powiatu/województwa",c:"jest zwierzchnikiem służbowym wójtów (burmistrzów, prezydentów)"}},
+  {id:3,q:"Przedstawicielem Rady Ministrów w terenie jest:",ok:["b"],opts:{a:"marszałek województwa",b:"wojewoda",c:"wójt (burmistrz, prezydent) i starosta"}},
+  {id:4,q:"Kto powołuje wojewodę:",ok:["c"],opts:{a:"sejmik województwa",b:"Rada Ministrów",c:"Prezes Rady Ministrów"}},
+  {id:5,q:"Wojewoda to:",ok:["a"],opts:{a:"terenowy organ administracji rządowej podporządkowany wyłącznie Prezesowi Rady Ministrów (także za pośrednictwem ministra właściwego do spraw administracji publicznej)",b:"terenowy organ administracji rządowej działający pod kontrolą samorządu województwa",c:"terenowy organ administracji rządowej wykonujący również zadania zlecone przez Prezydenta RP"}},
+  {id:6,q:"Urząd wojewódzki to:",ok:["b"],opts:{a:"organ administracji o kompetencji ogólnej",b:"aparat pomocniczy wojewody",c:"przykład administracji niezespolonej"}},
+  {id:7,q:"Wymiar sprawiedliwości w RP sprawują:",ok:["a"],opts:{a:"Sąd Najwyższy, sądy powszechne, sądy administracyjne oraz sądy wojskowe",b:"wyłącznie sądy powszechne",c:"sądy i trybunały"}},
+  {id:8,q:"Przepisy wykonawcze do ustaw wydają:",ok:["b"],opts:{a:"Sejm",b:"Ministrowie i Prezes Rady Ministrów",c:"kierownicy naczelnych i centralnych urzędów administracji"}},
+  {id:9,q:"Źródłem powszechnie obowiązującego prawa na terenie całej RP są:",ok:["b"],opts:{a:"wyłącznie Konstytucja, ustawy i rozporządzenia",b:"Konstytucja, ustawy, ratyfikowane umowy międzynarodowe oraz rozporządzenia",c:"Konstytucja, ustawy, rozporządzenia i akty prawa miejscowego"}},
+  {id:10,q:"Akty prawa miejscowego są źródłem prawa powszechnie obowiązującego:",ok:["c"],opts:{a:"tylko na obszarze województwa",b:"nie są źródłem prawa powszechnego",c:"na obszarze działania organów, które je ustanowiły"}},
+  {id:11,q:"Źródłami powszechnie obowiązującego prawa na terytorium RP, na obszarze działania organów, które je ustanowiły są:",ok:["c"],opts:{a:"rezolucje",b:"apele",c:"akty prawa miejscowego",d:"ogłoszenia prasowe"}},
+  {id:12,q:"Rozporządzenie jest wydawane:",ok:["a","b","c"],opts:{a:"tylko przez organy wskazane w Konstytucji",b:"na podstawie szczegółowego upoważnienia zawartego w ustawie",c:"w celu wykonania ustawy"}},
+  {id:13,q:"Akty prawa miejscowego ustanawiają m.in.:",ok:["a","b"],opts:{a:"rada gminy",b:"terenowe organy administracji rządowej",c:"żadna z tych odpowiedzi nie jest prawidłowa"}},
+  {id:14,q:"Jakie organy sprawują nadzór nad działalnością samorządu gminnego:",ok:["a","d"],opts:{a:"Prezes Rady Ministrów i wojewoda",b:"Państwowa Inspekcja Pracy",c:"NIK",d:"RIO – Regionalna Izba Obrachunkowa"}},
+  {id:15,q:"Organem nadzoru nad działalnością gminną w zakresie spraw finansowych jest:",ok:["c"],opts:{a:"izba skarbowa",b:"minister finansów",c:"regionalna izba obrachunkowa"}},
+  {id:16,q:"W razie powtarzającego się naruszenia przez radę gminy Konstytucji lub ustaw:",ok:["b"],opts:{a:"wojewoda rozwiązuje radę gminy i powołuje komisarza",b:"Sejm na wniosek Prezesa Rady Ministrów rozwiązuje radę gminy",c:"Prezes Rady Ministrów (na wniosek MSWiA) rozwiązuje radę gminy i wyznacza osobę pełniącą jej funkcję"}},
+  {id:17,q:"Nadzór nad działalnością gminną sprawowany jest na podstawie kryterium:",ok:["d"],opts:{a:"celowości",b:"rzetelności",c:"gospodarności",d:"legalności (zgodności z prawem)"}},
+  {id:18,q:"Kontrola działalności samorządu terytorialnego przez NIK przeprowadzana jest pod względem:",ok:["a","c","d"],opts:{a:"legalności",b:"celowości",c:"rzetelności",d:"gospodarności"}},
+  {id:19,q:"Kto może ustanowić zarząd komisaryczny w gminie:",ok:["c"],opts:{a:"wojewoda",b:"sejmik województwa",c:"Prezes Rady Ministrów",d:"Sejm na wniosek Prezesa Rady Ministrów"}},
+  {id:20,q:"Podstawowymi jednostkami samorządu terytorialnego są:",ok:["b"],opts:{a:"miasta i wsie",b:"gminy",c:"powiaty",d:"województwa"}},
+  {id:21,q:"Jednostki samorządu terytorialnego:",ok:["a","b","d"],opts:{a:"mają osobowość prawną",b:"przysługuje im prawo własności i inne prawa majątkowe",c:"mają osobowość prawną jednak nie przysługuje im prawo własności i inne prawa majątkowe",d:"ich samodzielność podlega ochronie sądowej"}},
+  {id:22,q:"Zadania, które gmina wykonuje w imieniu administracji rządowej, nałożone w drodze ustawy to zadanie:",ok:["c"],opts:{a:"własne obowiązkowe",b:"własne fakultatywne",c:"zlecone"}},
+  {id:23,q:"Zadania własne gminy realizowane w takim zakresie, jaki jest możliwy ze względu na środki budżetowe i lokalne potrzeby to zadania:",ok:["b"],opts:{a:"własne obowiązkowe",b:"własne fakultatywne",c:"zlecone"}},
+  {id:24,q:"Zadania zlecone gminie:",ok:["b","d"],opts:{a:"gmina wykonuje we własnym imieniu",b:"gmina wykonuje w imieniu administracji rządowej",c:"są nakładane na gminę wyłącznie w drodze ustawy",d:"mogą być nakładane na gminę w drodze ustawy lub przyjmowane na podstawie porozumienia"}},
+  {id:25,q:"Do zakresu działania gminy należą:",ok:["c"],opts:{a:"wszystkie sprawy publiczne i prywatne o znaczeniu lokalnym",b:"wszystkie sprawy publiczne o znaczeniu ogólnopolskim",c:"wszystkie sprawy publiczne o znaczeniu lokalnym, niezastrzeżone ustawami na rzecz innych podmiotów",d:"tylko sprawy wymienione w ustawie o samorządzie gminnym"}},
+  {id:26,q:"Kto może zwołać sesję rady gminy:",ok:["b"],opts:{a:"wójt (burmistrz, prezydent)",b:"przewodniczący rady",c:"skarbnik w sprawach dotyczących budżetu gminy"}},
+  {id:27,q:"Jeśli przepisy szczególne nie stanowią inaczej, organem wyższego stopnia w stosunku do organów gminy jest:",ok:["b"],opts:{a:"wojewoda",b:"samorządowe kolegium odwoławcze",c:"regionalna izba obrachunkowa",d:"wojewódzki sąd administracyjny"}},
+  {id:28,q:"Starostwo jest to:",ok:["b"],opts:{a:"jednostka samorządu terytorialnego",b:"siedziba starosty i organów powiatu",c:"obszar podległy władzy starosty"}},
+  {id:29,q:"Powiatową administrację zespoloną tworzą:",ok:["a","c"],opts:{a:"starostwo powiatowe",b:"Powiatowy Urząd Pracy",c:"jednostki organizacyjne stanowiące aparat pomocniczy kierowników powiatowych służb, inspekcji i straży",d:"żadna z tych odpowiedzi nie jest prawidłowa"}},
+  {id:30,q:"Zarząd powiatu:",ok:["b"],opts:{a:"pochodzi z wyborów powszechnych",b:"jest wybierany przez radę powiatu",c:"jest powoływany przez starostę"}},
+  {id:31,q:"Do organów gminy zalicza się:",ok:["a"],opts:{a:"radę gminy i wójta (burmistrza, prezydenta)",b:"wójta (burmistrza, prezydenta) oraz urząd gminy",c:"radę gminy i urząd gminy"}},
+  {id:32,q:"Co do zasady uchwały rady gminy zapadają:",ok:["c"],opts:{a:"zwykłą większością głosów",b:"bezwzględną większością głosów w obecności co najmniej połowy ustawowego składu rady",c:"zwykłą większością głosów w obecności co najmniej połowy ustawowego składu rady"}},
+  {id:33,q:"Do wyłącznej właściwości rady gminy należy m.in.:",ok:["a","b","c"],opts:{a:"uchwalanie statutu gminy",b:"uchwalanie budżetu gminy",c:"podejmowanie uchwał w sprawach współdziałania z innymi gminami",d:"zatrudnianie i zwalnianie kierowników gminnych jednostek organizacyjnych"}},
+  {id:34,q:"Do zadań wójta nie należy:",ok:["c"],opts:{a:"przygotowywanie projektów uchwał rady gminy oraz określanie sposobu wykonywania uchwał",b:"gospodarowanie mieniem komunalnym",c:"powoływanie i odwoływanie skarbnika gminy"}},
+  {id:35,q:"Maksymalna liczba zastępców wójta (burmistrza, prezydenta):",ok:["b"],opts:{a:"jest określona w statucie gminy",b:"jest uzależniona od liczby mieszkańców w gminie",c:"należy do swobodnego uznania wójta (burmistrza, prezydenta)"}},
+  {id:36,q:"Kierownikiem urzędu gminy jest:",ok:["a"],opts:{a:"wójt (burmistrz, prezydent)",b:"sekretarz gminy",c:"dyrektor urzędu"}},
+  {id:37,q:"Partii politycznych nie może tworzyć ani należeć do nich:",ok:["b"],opts:{a:"wójt (burmistrz, prezydent)",b:"sekretarz gminy (powiatu)",c:"pracownik samorządowy zatrudniony na stanowisku urzędniczym",d:"żadna z tych odpowiedzi nie jest prawidłowa"}},
+  {id:38,q:"Kierowanie bieżącymi sprawami gminy oraz reprezentowanie jej w stosunkach zewnętrznych należy do:",ok:["b"],opts:{a:"przewodniczącego rady gminy",b:"wójta (burmistrza, prezydenta)",c:"rady gminy"}},
+  {id:39,q:"Pracownicy urzędu gminy:",ok:["b"],opts:{a:"wydają decyzje administracyjne w ramach swoich obowiązków, co wynika z ustawy o samorządzie gminnym",b:"mogą wydawać decyzje administracyjne w imieniu wójta, jeśli zostaną do tego upoważnieni przez wójta",c:"mogą wydawać decyzje administracyjne w imieniu wójta, jeśli zostaną do tego upoważnieni przez swojego bezpośredniego przełożonego"}},
+  {id:40,q:"Kadencja rady gminy:",ok:["b"],opts:{a:"trwa 4 lata",b:"trwa 5 lat",c:"upływa z dniem upływu kadencji sejmu"}},
+  {id:41,q:"Rada gminy jest:",ok:["a","b"],opts:{a:"organem stanowiącym",b:"organem kontrolnym",c:"organem wykonawczym"}},
+  {id:42,q:"Osoba wydająca decyzje administracyjne w imieniu wójta jest obowiązana do cyklicznego składania:",ok:["c"],opts:{a:"zaświadczenia o niekaralności",b:"oświadczenia lustracyjnego",c:"oświadczenia majątkowego"}},
+  {id:43,q:"Powiat:",ok:["c"],opts:{a:"jest organem wyższego stopnia w rozumieniu K.p.a. w stosunku do gminy",b:"jest organem nadzoru w stosunku do gminy",c:"może przekazać gminie część swoich zadań w drodze porozumienia"}},
+  {id:44,q:"Podstawę prawną uchwały rady gminy stanowi:",ok:["a"],opts:{a:"konkretny przepis ustawy zawierającej upoważnienie ustawowe do unormowania danej sprawy",b:"instrukcja kancelaryjna dla organów gmin",c:"zarządzenie prezydenta miasta"}},
+  {id:45,q:"O ustroju gminy stanowi:",ok:["b"],opts:{a:"regulamin organizacyjny urzędu gminy",b:"statut gminy",c:"zarządzenie wójta (burmistrza, prezydenta)"}},
+  {id:46,q:"Statut gminy reguluje m.in.:",ok:["a","b","c"],opts:{a:"zasady tworzenia i znoszenia jednostek pomocniczych gminy",b:"zasady i tryb działania komisji rewizyjnej rady gminy",c:"organizację wewnętrzną i tryb pracy organów gminy",d:"zasady prowadzenia naboru i zatrudniania pracowników urzędu gminy"}},
+  {id:47,q:"Łączenie i dzielenie gmin oraz ustalanie ich granic należy do:",ok:["c"],opts:{a:"wójtów (burmistrzów, prezydentów) gmin, których te decyzje dotyczą",b:"rad gmin, których te decyzje dotyczą",c:"rady ministrów"}},
+  {id:48,q:"Jednostki pomocnicze gminy to m.in.:",ok:["a","c"],opts:{a:"dzielnice, osiedla, sołectwa",b:"jednostki budżetowe i samorządowe zakłady budżetowe",c:"miasto położone na terenie gminy"}},
+  {id:49,q:"Wszystkie sprawy publiczne o znaczeniu lokalnym, niezastrzeżone ustawami na rzecz innych podmiotów należą do zakresu działania:",ok:["a"],opts:{a:"gminy",b:"powiatu",c:"województwa"}},
+  {id:50,q:"Zadań z zakresu administracji rządowej gmina:",ok:["b","c"],opts:{a:"nie może wykonywać w żadnej sytuacji",b:"może wykonywać, gdy taki obowiązek nakłada na nią ustawa",c:"może wykonywać na podstawie porozumienia z organami tej administracji"}},
+  {id:51,q:"W zakresie zadań własnych obowiązkowych gmina:",ok:["a","c"],opts:{a:"nie może zrezygnować z ich wykonania – musi zapewnić w budżecie środki na ich realizację",b:"realizuje je w takim zakresie, w jakim to możliwe ze względu na posiadane środki",c:"może zawrzeć porozumienie międzygminne w sprawie powierzenia innej gminie ich realizacji"}},
+  {id:52,q:"Związki i porozumienia międzygminne mogą być zawierane:",ok:["a"],opts:{a:"w celu wykonywania zadań publicznych",b:"wyłącznie w celu wspierania idei samorządności",c:"w dowolnym celu"}},
+  {id:53,q:"Organami powiatu są:",ok:["a","b"],opts:{a:"rada powiatu",b:"zarząd powiatu",c:"starosta"}},
+  {id:54,q:"Powiat reprezentuje na zewnątrz:",ok:["c"],opts:{a:"rada powiatu",b:"zarząd powiatu",c:"starosta"}},
+  {id:55,q:"Miasto na prawach powiatu jest:",ok:["b"],opts:{a:"powiatem",b:"gminą wykonującą zadania powiatu",c:"gminą miejską"}},
+  {id:56,q:"Funkcje organów miasta na prawach powiatu sprawuje:",ok:["a"],opts:{a:"rada miasta i prezydent miasta",b:"rada powiatu i zarząd powiatu",c:"starosta"}},
+  {id:57,q:"Podczas ślubowania pracownik samorządowy uroczyście przyrzeka:",ok:["a","b","c"],opts:{a:"wykonywać sumiennie powierzone mu zadania",b:"przestrzegać porządku prawnego",c:"służyć państwu polskiemu i wspólnocie samorządowej, przestrzegać porządku prawnego"}},
+  {id:58,q:"Organy administracji publicznej w swych działaniach kierują się zasadą:",ok:["b"],opts:{a:"wszystko, co nie jest zabronione jest organowi dozwolone",b:"dozwolone jest jedynie to, co jest wprost przewidziane w przepisach prawa",c:"dozwolone jest każde działanie, jeśli prezydent upoważni pracownika samorządowego"}},
+  {id:59,q:"Podstawę prawną ogólnego postępowania administracyjnego stanowi:",ok:["c"],opts:{a:"Statut gminy",b:"Instrukcja kancelaryjna",c:"Kodeks postępowania administracyjnego"}},
+  {id:60,q:"Kodeks postępowania administracyjnego normuje postępowania:",ok:["a","b","c","d"],opts:{a:"przed organami administracji publicznej w sprawach indywidualnych rozstrzyganych w drodze decyzji albo załatwianych milcząco",b:"przed innymi organami państwowymi powołanymi do załatwiania spraw indywidualnych w drodze decyzji administracyjnych",c:"w sprawach wydawania zaświadczeń",d:"w sprawach nakładania administracyjnych kar pieniężnych lub udzielania ulg w ich wykonaniu"}},
+  {id:61,q:"W toku postępowania administracyjnego organy administracji publicznej obowiązane są:",ok:["a","b","d"],opts:{a:"prowadzić postępowanie w sposób budzący zaufanie jego uczestników do władzy publicznej",b:"należycie i wyczerpująco informować strony o okolicznościach faktycznych i prawnych mających wpływ na ustalenie ich praw i obowiązków",c:"zawsze rozstrzygać sprawę na korzyść strony postępowania",d:"kierować się zasadami: proporcjonalności, bezstronności i równego traktowania"}},
+  {id:62,q:"Zasada czynnego udziału stron w postępowaniu oznacza, że:",ok:["a","c"],opts:{a:"postępowanie administracyjne toczy się przy aktywnym udziale zainteresowanych",b:"postępowanie nie może się odbyć bez obowiązkowego udziału stron",c:"osoba, której może dotyczyć decyzja, ma prawo przedstawić uwagi na piśmie i ustnie swoje spostrzeżenia"}},
+  {id:63,q:"Postępowanie administracyjne jest:",ok:["b"],opts:{a:"jednoinstancyjne",b:"dwuinstancyjne, chyba że przepis szczególny stanowi inaczej",c:"trójinstancyjne"}},
+  {id:64,q:"W postępowaniu administracyjnym stroną:",ok:["a","b","d"],opts:{a:"jest każdy, czyjego interesu prawnego lub obowiązku dotyczy postępowanie",b:"jest każdy, kto żąda czynności organu ze względu na swój interes prawny lub obowiązek",c:"mogą być tylko osoby fizyczne",d:"mogą być państwowe i samorządowe jednostki organizacyjne i organizacje społeczne – również nieposiadające osobowości prawnej"}},
+  {id:65,q:"W postępowaniu administracyjnym pełnomocnikiem strony może być:",ok:["c"],opts:{a:"tylko radca prawny lub adwokat",b:"tylko adwokat",c:"każda osoba fizyczna posiadająca zdolność do czynności prawnych"}},
+  {id:66,q:"W jakiej formie może być udzielone pełnomocnictwo w postępowaniu administracyjnym:",ok:["b","c"],opts:{a:"tylko w formie dokumentu na papierze z podpisem i datą",b:"w formie dokumentu elektronicznego",c:"zgłoszone do protokołu"}},
+  {id:67,q:"W przypadku przedłożenia pełnomocnictwa urzędnik winien dołączyć do akt:",ok:["a","b","d"],opts:{a:"oryginał pełnomocnictwa",b:"urzędowo poświadczony przez notariusza odpis pełnomocnictwa",c:"odpis pełnomocnictwa uwierzytelniony przez pracownika organu prowadzącego postępowanie",d:"odpis pełnomocnictwa uwierzytelniony przez adwokata lub radcę prawnego"}},
+  {id:68,q:"Załatwienie sprawy wymagającej postępowania wyjaśniającego powinno nastąpić:",ok:["a"],opts:{a:"nie później niż w ciągu miesiąca",b:"nie później niż w ciągu 3 miesięcy",c:"nie ma określonego terminu, o załatwieniu decyduje czas zbierania dowodów niezbędnych do rozstrzygnięcia sprawy"}},
+  {id:69,q:"Załatwienie sprawy w postępowaniu uproszczonym powinno nastąpić:",ok:["c"],opts:{a:"niezwłocznie, nie później niż w terminie 7 dni od dnia wszczęcia postępowania",b:"niezwłocznie, nie później niż w terminie 14 dni od dnia wszczęcia postępowania",c:"niezwłocznie, nie później niż w terminie miesiąca od dnia wszczęcia postępowania"}},
+  {id:70,q:"Do terminów załatwienia sprawy w postępowaniu administracyjnym nie wlicza się:",ok:["a","b","c","d"],opts:{a:"terminów przewidzianych w przepisach prawa dla dokonania określonych czynności",b:"okresów zawieszenia postępowania",c:"okresu trwania mediacji",d:"okresów opóźnień spowodowanych z winy strony albo przyczyn niezależnych od organu"}},
+  {id:71,q:"Instytucja ponaglenia służy:",ok:["a","b","c","d"],opts:{a:"stronie",b:"uczestnikowi postępowania",c:"na bezczynność",d:"na przewlekłość"}},
+  {id:72,q:"W przypadku wniesienia przez stronę ponaglenia, organ prowadzący postępowanie jest obowiązany:",ok:["a","c"],opts:{a:"przekazać ponaglenie organowi wyższego stopnia bez zbędnej zwłoki, nie później niż w terminie 7 dni od dnia jego otrzymania",b:"przekazać kompletne akta sprawy",c:"przekazać niezbędne odpisy akt sprawy",d:"ustosunkować się do ponaglenia"}},
+  {id:73,q:"W przypadku gdy stroną jest podmiot publiczny, doręczeń dokonuje się na elektroniczną skrzynkę podawczą:",ok:["a"],opts:{a:"obligatoryjnie w każdym przypadku, bez dodatkowych warunków",b:"gdy podmiot publiczny złoży podanie w formie dokumentu elektronicznego przez elektroniczną skrzynkę podawczą organu administracji publicznej",c:"gdy podmiot publiczny wystąpi do organu o takie doręczenie i wskaże organowi adres elektroniczny",d:"gdy podmiot publiczny wyrazi zgodę na doręczanie pism za pomocą tych środków i wskaże organowi adres elektroniczny"}},
+  {id:74,q:"Zawiadomienie stron o decyzjach w formie publicznego obwieszczenia lub przez BIP:",ok:["a","b"],opts:{a:"może nastąpić, jeżeli przepis szczególny tak stanowi",b:"może nastąpić jeżeli w postępowaniu bierze udział więcej niż 20 stron",c:"jest niedopuszczalne"}},
+  {id:75,q:"Jeśli przepisy nie stanowią inaczej, organ administracji załatwia sprawę przez:",ok:["a"],opts:{a:"wydanie decyzji",b:"wydanie postanowienia",c:"zwykłą korespondencję ze stroną postępowania"}},
+  {id:76,q:"Decyzja administracyjna:",ok:["b"],opts:{a:"definitywnie kończy postępowanie w sprawie w ten sposób, iż nie ma możliwości jej zmiany",b:"rozstrzyga sprawę co do jej istoty w całości lub w części albo w inny sposób kończy sprawę w danej instancji",c:"dotyczy poszczególnych kwestii wynikających w toku postępowania administracyjnego",d:"jest wydawana jeżeli urzędowego potwierdzenia określonych faktów lub stanu prawnego wymaga przepis prawa"}},
+  {id:77,q:"Decyzja administracyjna zawiera m.in.:",ok:["b","c","d","e"],opts:{a:"oznaczenie urzędu administracji publicznej, przed którym toczyło się postępowanie",b:"rozstrzygnięcie",c:"pouczenie, czy i w jakim trybie służy od niej odwołanie",d:"pouczenie o prawie do zrzeczenia się odwołania i skutkach zrzeczenia się odwołania",e:"pouczenie o wysokości opłaty od powództwa lub wpisu od skargi (jeżeli decyzja może być zaskarżona do sądu)"}},
+  {id:78,q:"Organ administracji publicznej stwierdza nieważność decyzji, która:",ok:["a","c","d"],opts:{a:"została wydana przez organ niewłaściwy miejscowo",b:"została wydana po terminie w jakim organ winien rozpatrzyć sprawę w myśl przepisów kpa",c:"została skierowana do osoby nie będącej stroną w sprawie",d:"wydana została bez podstawy prawnej lub z rażącym naruszeniem prawa"}},
+  {id:79,q:"Strona niezadowolona z rozstrzygnięcia w I instancji może:",ok:["b"],opts:{a:"wnieść zażalenie do właściwego organu odwoławczego",b:"wnieść odwołanie do właściwego organu odwoławczego",c:"złożyć skargę do sądu administracyjnego",d:"wnieść skargę do wójta (burmistrza, prezydenta)"}},
+  {id:80,q:"O ile przepisy nie stanowią inaczej decyzje w indywidualnych sprawach z zakresu administracji publicznej w gminie wydaje:",ok:["b","c"],opts:{a:"każdy urzędnik zatrudniony w urzędzie gminy – bez dodatkowych zastrzeżeń",b:"wójt (burmistrz, prezydent)",c:"pracownik urzędu gminy upoważniony przez wójta (burmistrza, prezydenta)"}},
+  {id:81,q:"Jeśli k.p.a. nie stanowi inaczej, kwestie wynikające w toku postępowania (nie rozstrzygające sprawy co do istoty) organ załatwia:",ok:["a"],opts:{a:"wydając postanowienie",b:"wydając decyzję",c:"wydając zaświadczenie"}},
+  {id:82,q:"Uzasadnienie prawne decyzji administracyjnej powinno zawierać:",ok:["d"],opts:{a:"wskazanie przyczyn, z powodu których innym dowodom organ odmówił wiarygodności i mocy dowodowej",b:"wskazanie dowodów, na których oparł się organ",c:"wskazanie faktów, które organ uznał za udowodnione",d:"wyjaśnienie podstawy prawnej decyzji, z przytoczeniem przepisów prawa"}},
+  {id:83,q:"Upoważniony pracownik poświadcza zgodność odpisu dokumentu z oryginałem, gdy:",ok:["a"],opts:{a:"odpis dokumentu jest przedkładany jako dowód w toczącym się przed organem postępowaniu",b:"odpis dokumentu poświadczanego za zgodność nie dotyczy pełnomocnictwa do reprezentowania strony w sprawie",c:"żadna z odpowiedzi nie jest prawidłowa"}},
+  {id:84,q:"Organ administracji publicznej obligatoryjnie umarza postępowanie administracyjne:",ok:["a","b"],opts:{a:"gdy postępowanie z jakiejkolwiek przyczyny stało się bezprzedmiotowe",b:"gdy wystąpi o to strona, na której żądanie postępowanie zostało wszczęte, a nie sprzeciwiają się temu inne strony oraz gdy nie jest to sprzeczne z interesem społecznym",c:"gdy przepisy wymagają zajęcia stanowiska przez inny organ"}},
+  {id:85,q:"Ugoda administracyjna wymaga zatwierdzenia:",ok:["c"],opts:{a:"zawsze przez radę gminy, bez względu na to, przed jakim organem została zawarta",b:"zawsze przez wójta (burmistrza, prezydenta), bez względu na to, przed jakim organem została zawarta",c:"przez organ administracji publicznej, przed którym została zawarta",d:"zawsze przez sekretarza gminy, bez względu na to, przed jakim organem została zawarta"}},
+  {id:86,q:"Zgodnie z K.p.a. strona może cofnąć odwołanie:",ok:["b"],opts:{a:"zanim wniesie odwołanie",b:"przed wydaniem decyzji przez organ odwoławczy",c:"po wydaniu decyzji przez organ odwoławczy",d:"nigdy nie może cofnąć odwołania"}},
+  {id:87,q:"Odwołanie:",ok:["c"],opts:{a:"nie może być wniesione przez żadną ze stron",b:"może wnieść tylko strona niezadowolona z decyzji",c:"może wnieść każda ze stron, wystarczy, że nie jest zadowolona z decyzji",d:"może wnieść tylko prokurator"}},
+  {id:88,q:"Podanie o wznowienie postępowania wnosi się:",ok:["b","e"],opts:{a:"bezpośrednio do organu drugiej instancji",b:"do organu administracji publicznej, który wydał w sprawie decyzję w I instancji",c:"zawsze do wojewody",d:"zawsze bezpośrednio do NSA",e:"w terminie jednego miesiąca od dnia, w którym strona dowiedziała się o okoliczności stanowiącej podstawę do wznowienia postępowania"}},
+  {id:89,q:"Mediacja w postępowaniu administracyjnym:",ok:["a","c"],opts:{a:"jest dobrowolna",b:"jest obowiązkowa, jeśli jednym z uczestników mediacji jest organ prowadzący postępowanie",c:"może być przeprowadzona, jeżeli pozwala na to charakter sprawy"}},
+  {id:90,q:"Uczestnikami mediacji w postępowaniu administracyjnym mogą być:",ok:["a"],opts:{a:"organ prowadzący postępowanie oraz strona lub strony tego postępowania",b:"tylko strony postępowania",c:"żadna z odpowiedzi nie jest prawidłowa"}},
+  {id:91,q:"Sprawa administracyjna może być załatwiona milcząco jeżeli:",ok:["b"],opts:{a:"strony postępowania złożą zgodny wniosek w tej sprawie",b:"przepis szczególny tak stanowi",c:"strona postępowania nie przedstawi organowi żadnych dowodów w sprawie"}},
+  {id:92,q:"Milczące załatwienie sprawy następuje:",ok:["a"],opts:{a:"w dniu następującym po dniu, w którym upływa termin przewidziany do wydania decyzji lub postanowienia kończącego postępowanie albo wniesienia sprzeciwu",b:"w terminie 7 dni po dniu, w którym upływa termin przewidziany do wydania decyzji lub postanowienia kończącego postępowanie",c:"w dniu następującym po dniu złożenia przez strony zgodnego wniosku w tej sprawie"}},
+  {id:93,q:"W przypadku milczącego załatwienia sprawy:",ok:["b","c"],opts:{a:"w dniu następującym po dniu, w którym upływa termin przewidziany do wydania decyzji, organ sporządza decyzję i pozostawia ją w aktach sprawy ze skutkiem doręczenia",b:"w aktach umieszcza się adnotację o milczącym załatwieniu sprawy",c:"na wniosek strony organ administracji w drodze postanowienia wydaje zaświadczenie o milczącym załatwieniu sprawy"}},
+  {id:94,q:"Zaświadczenie o milczącym załatwieniu sprawy:",ok:["a","b","d"],opts:{a:"jest wydawane w drodze postanowienia",b:"jest wydawane na wniosek strony",c:"jest wydawane z urzędu",d:"doręcza się wszystkim stronom w sprawie załatwionej milcząco"}},
+  {id:95,q:"Postępowanie uproszczone:",ok:["b","c"],opts:{a:"jest stosowane na wniosek strony",b:"jest stosowane jeżeli przepis szczególny tak stanowi",c:"może dotyczyć interesu prawnego lub obowiązku tylko jednej strony, jeżeli przepis szczególny nie stanowi inaczej",d:"co do zasady zakłada ograniczenie postępowania dowodowego do dowodów zgłoszonych przez stronę w chwili wszczęcia postępowania"}},
+  {id:96,q:"O ile ustawy szczególne nie stanowią inaczej sprawy nakładania administracyjnych kar pieniężnych reguluje:",ok:["a"],opts:{a:"kodeks postępowania administracyjnego",b:"ustawa o opłacie skarbowej",c:"ordynacja podatkowa"}},
+  {id:97,q:"Administracyjna kara pieniężna nie może zostać nałożona, jeżeli od dnia naruszenia prawa upłynęło:",ok:["c"],opts:{a:"rok",b:"2 lata",c:"5 lat",d:"10 lat"}},
+  {id:98,q:"Jednostka budżetowa:",ok:["b","c"],opts:{a:"jest jedyną prawnie dopuszczalną formą organizacyjno-prawną jednostek sektora finansów publicznych",b:"pokrywa swoje wydatki bezpośrednio z budżetu, a pobrane dochody odprowadza na rachunek budżetu państwa albo budżetu JST",c:"działa na podstawie statutu określającego jej nazwę, siedzibę i przedmiot działalności"}},
+  {id:99,q:"Gminną jednostkę budżetową tworzy:",ok:["a"],opts:{a:"rada gminy",b:"wójt (burmistrz, prezydent)",c:"rada gminy lub wójt (burmistrz, prezydent)"}},
+  {id:100,q:"Jednostki sektora finansów publicznych mogą być tworzone w formie:",ok:["a","b","c"],opts:{a:"jednostek budżetowych",b:"samorządowych zakładów budżetowych",c:"instytucji gospodarki budżetowej"}},
+  {id:101,q:"Samorządowy zakład budżetowy jest jednostką sektora finansów publicznych, która:",ok:["b","c"],opts:{a:"ma osobowość prawną",b:"wykonuje wyodrębnione zadania odpłatnie",c:"pokrywa koszty swojej działalności z przychodów własnych, może też otrzymywać dotacje z budżetu JST"}},
+  {id:102,q:"Przez samorządowe zakłady budżetowe mogą być wykonywane zadania własne m.in. w zakresie:",ok:["a","b","c"],opts:{a:"gospodarki mieszkaniowej",b:"dróg, ulic, mostów, zieleni gminnej i zadrzewień",c:"wodociągów, zaopatrzenia w wodę, kanalizacji, utrzymania czystości i porządku"}},
+  {id:103,q:"Samorządowy zakład budżetowy tworzy, łączy, przekształca i likwiduje:",ok:["b"],opts:{a:"w gminie - wójt (burmistrz, prezydent), w powiecie - zarząd powiatu",b:"w gminie - rada gminy, w powiecie - rada powiatu",c:"w gminie - wójt (burmistrz, prezydent), w powiecie - starosta"}},
+  {id:104,q:"Przygotowanie projektu uchwały budżetowej dla gminy należy do wyłącznej kompetencji:",ok:["a"],opts:{a:"wójta (burmistrza, prezydenta)",b:"skarbnika gminy",c:"komisji finansowej rady gminy"}},
+  {id:105,q:"Uchwałę budżetową gminy uchwala rada gminy:",ok:["a"],opts:{a:"przed rozpoczęciem roku budżetowego, a w szczególnie uzasadnionych przypadkach – nie później niż do dnia 31 stycznia roku budżetowego",b:"obligatoryjnie przed rozpoczęciem roku budżetowego, w przypadku nie uchwalenia kompetencja przechodzi na regionalną izbę obrachunkową",c:"do dnia 31 marca roku budżetowego"}},
+  {id:106,q:"Informacją publiczną jest:",ok:["c"],opts:{a:"tylko informacje dotyczące struktury organu administracji oraz jego zakresu działania",b:"tylko informacje dotyczące zakresu działania organu i sposobu załatwiania spraw w urzędzie",c:"każda informacja o sprawach publicznych"}},
+  {id:107,q:"Informacja przetworzona:",ok:["a","d"],opts:{a:"to informacja, która co do zasady wymaga dokonania stosownych analiz, obliczeń, zestawień statystycznych lub ekspertyz",b:"to informacja pozyskana w wyniku selekcji dokumentów, uchwał lub ich analizy pod względem treści",c:"jest udzielana wyłącznie po wniesieniu przez osobę wnioskującą o nią opłaty pokrywającej koszty wykonania dodatkowej pracy przez urzędników",d:"jest udzielana w takim zakresie, w jakim jest to szczególnie istotne dla interesu publicznego"}},
+  {id:108,q:"Prawo dostępu do informacji publicznej przysługuje:",ok:["a"],opts:{a:"każdemu, kto się zwróci o udostępnienie informacji publicznej",b:"tylko stronie postępowania administracyjnego",c:"każdemu, kto w uzyskaniu informacji ma swój interes prawny"}},
+  {id:109,q:"Udostępnienie informacji publicznych następuje w drodze:",ok:["a","b","c"],opts:{a:"wyłożenia lub wywieszenia w miejscach ogólnie dostępnych",b:"ogłaszania ich w Biuletynie Informacji Publicznej",c:"wstępu na posiedzenia kolegialnych organów władzy publicznej pochodzących z powszechnych wyborów"}},
+  {id:110,q:"Odmowa udostępnienia informacji publicznej następuje:",ok:["a"],opts:{a:"w drodze decyzji administracyjnej",b:"w drodze postanowienia",c:"poprzez ustne poinformowanie o odmowie udostępnienia i podanie przyczyny odmowy"}},
+  {id:111,q:"Dostęp do informacji publicznej jest zagwarantowany:",ok:["c"],opts:{a:"wyłącznie w Konstytucji RP i ustawie o dostępie do informacji publicznej",b:"wyłącznie w Konstytucji RP",c:"w Konstytucji RP, ustawie o dostępie do informacji publicznej i ustawach samorządowych",d:"wyłącznie w ustawie o dostępie do informacji publicznej"}},
+  {id:112,q:"Konstytucja RP w art. 61 – prawo do uzyskiwania informacji o działalności organów władzy publicznej przysługuje:",ok:["b"],opts:{a:"każdemu obywatelowi",b:"każdemu",c:"osobom pełnoletnim",d:"mieszkańcom gminy"}},
+  {id:113,q:"Jeżeli podmiotowi odmówiono prawa dostępu do informacji publicznej ze względu na ochronę danych osobowych:",ok:["b"],opts:{a:"podmiot nie ma już możliwości dochodzenia swego prawa",b:"przysługuje mu skarga do sądu administracyjnego o udostępnienie takiej informacji",c:"przysługuje mu prawo wniesienia powództwa do sądu okręgowego",d:"przysługuje mu prawo wniesienia powództwa do sądu powszechnego o udostępnienie takiej informacji"}},
+  {id:114,q:"Osoba składająca wniosek o udzielenie informacji publicznej:",ok:["d"],opts:{a:"musi wskazać, czy wnioskuje o informację przetworzoną, czy nie",b:"musi złożyć go w formie pisemnej",c:"musi wskazać, że informacja o którą wnioskuje nie podlega ograniczeniu",d:"nie musi wiedzieć, czy informacja ta podlega ograniczeniu na podstawie innych ustaw, czy nie"}},
+  {id:115,q:"Jeżeli w terminie 14 dni od powiadomienia wnioskodawca nie złoży wniosku o udostępnienie informacji w sposób wskazany w powiadomieniu:",ok:["a"],opts:{a:"postępowanie o udostępnienie informacji umarza się",b:"postępowanie o udostępnienie informacji zawiesza się",c:"wnioskodawcy przekazuje się informację publiczną w takiej formie, jaka została zaproponowana w powiadomieniu",d:"organ jest zobowiązany do powtórnego przesłania powiadomienia"}},
+  {id:116,q:"Odmowa udostępnienia informacji publicznej oraz umorzenie postępowania o udostępnienie informacji następuje:",ok:["b","d"],opts:{a:"w terminie 7 dni",b:"w terminie 14 dni",c:"w drodze postanowienia",d:"w drodze decyzji"}},
+  {id:117,q:"Prawo do informacji publicznej podlega ograniczeniu:",ok:["a","c","d"],opts:{a:"w zakresie i na zasadach określonych w przepisach o ochronie informacji niejawnych",b:"z uwagi na ochronę praw autorskich",c:"z uwagi na prywatność osoby fizycznej, o ile nie dotyczy informacji o osobach pełniących funkcje publiczne",d:"z uwagi na tajemnicę przedsiębiorcy, o ile nie dotyczy informacji o osobach pełniących funkcje publiczne"}},
+  {id:118,q:"Informacja publiczna, która może być udostępniona niezwłocznie:",ok:["a"],opts:{a:"jest udostępniana w formie ustnej lub pisemnej bez pisemnego wniosku",b:"jest udostępniana w formie ustnej lub pisemnej, wyłącznie na pisemny wniosek",c:"jest udostępniana zawsze w formie pisemnej, w terminie 14 dni od daty otrzymania wniosku"}},
+  {id:119,q:"Gdy na adres e-mail Urzędu Miasta wpłynie wniosek o informację publiczną bez danych osobowych wnioskodawcy, urzędnik powinien:",ok:["c"],opts:{a:"pozostawić wniosek bez rozpoznania",b:"skierować na adres e-mail wezwanie do uzupełnienia braków w postaci danych osobowych i opatrzenia wniosku bezpiecznym podpisem elektronicznym lub wniesienia wniosku w formie papierowej",c:"udzielić odpowiedzi w żądanym zakresie, przesyłając informacje na adres e-mail, z którego skierowano zapytanie"}},
+  {id:120,q:"Każda treść będąca w posiadaniu Urzędu Miasta Gdyni, wykorzystywana w celach innych niż jej pierwotny publiczny cel to:",ok:["c"],opts:{a:"Informacja przetworzona",b:"Informacja publiczna będąca utworem i chroniona prawem autorskim",c:"Informacja sektora publicznego udostępniona w celu ponownego jej wykorzystania"}},
+  {id:121,q:"Urząd Miasta Gdyni:",ok:["a","b"],opts:{a:"jest aparatem pomocniczo-wykonawczym prezydenta",b:"prowadzi obsługę rady miasta",c:"jest organem administracji samorządowej"}},
+  {id:122,q:"Kierownikiem Urzędu Miasta Gdyni jest:",ok:["c"],opts:{a:"dyrektor urzędu",b:"sekretarz miasta",c:"prezydent"}},
+  {id:123,q:"Wydziałami Urzędu Miasta Gdyni kierują:",ok:["b"],opts:{a:"kierownicy",b:"naczelnicy",c:"wiceprezydenci"}},
+  {id:124,q:"Przedmiot, zasady działania urzędu oraz podział zadań pomiędzy komórkami urzędu określa:",ok:["a"],opts:{a:"regulamin organizacyjny",b:"regulamin pracy",c:"statut"}},
+  {id:125,q:"Projekty aktów prawnych wydawanych przez radę miasta przygotowują:",ok:["b"],opts:{a:"wyłącznie pracownicy posiadający odrębne upoważnienie od prezydenta",b:"komórki organizacyjne w zakresie swojego działania",c:"wyłącznie Biuro Rady Miasta"}},
+  {id:126,q:"Rada Miasta ustanawia przepisy w formie:",ok:["c"],opts:{a:"rozporządzeń",b:"zarządzeń",c:"uchwał"}},
+  {id:127,q:"Prezydent, w ramach swojej właściwości, podejmuje:",ok:["a"],opts:{a:"zarządzenia",b:"uchwały",c:"rozporządzenia"}},
+  {id:128,q:"Dzielnice Miasta tworzy, łączy, dzieli i znosi:",ok:["b"],opts:{a:"prezydent zarządzeniem",b:"rada miasta uchwałą",c:"rada ministrów rozporządzeniem"}},
+  {id:129,q:"Inicjatywę uchwałodawczą posiadają m.in.:",ok:["a","b","c"],opts:{a:"prezydent",b:"kluby radnych",c:"komisje rady miasta"}},
+  {id:130,q:"Z inicjatywą podjęcia uchwały przez Radę Miasta Gdyni może wystąpić:",ok:["a","c"],opts:{a:"grupa co najmniej 300 mieszkańców posiadających czynne prawo wyborcze do Rady Miasta Gdyni",b:"grupa co najmniej 1000 mieszkańców posiadających czynne prawo wyborcze do Rady Miasta Gdyni",c:"grupa co najmniej 5 radnych"}},
+  {id:131,q:"Radę Miasta na zewnątrz reprezentuje:",ok:["c"],opts:{a:"prezydent",b:"dwóch upoważnionych przez prezydenta radnych - łącznie",c:"przewodniczący rady miasta"}},
+  {id:132,q:"Urzędowym publikatorem teleinformatycznym jest:",ok:["a"],opts:{a:"Biuletyn Informacji Publicznej",b:"Tablica ogłoszeń",c:"Monitor Rady Miasta Gdyni"}},
+  {id:133,q:"Wskaż zdania fałszywe:",ok:["b","c"],opts:{a:"radny nie może brać udziału w głosowaniu, jeśli dotyczy ono jego interesu prywatnego",b:"radny może prowadzić działalność gospodarczą z wykorzystaniem mienia gminy, w której sprawuje mandat",c:"radny nie ma obowiązku składania oświadczeń majątkowych",d:"radny ma prawo do diety i zwrotu kosztów podróży służbowych"}},
+  {id:134,q:"Ustawowym kierownikiem Urzędu Miasta Gdyni jest:",ok:["c"],opts:{a:"dyrektor urzędu",b:"sekretarz miasta",c:"prezydent miasta",d:"przewodniczący rady miasta"}},
+  {id:135,q:"Wiceprezydenci sprawują zastępstwo za prezydenta miasta w kolejności ustalonej w:",ok:["b","c","d"],opts:{a:"ustawie o samorządzie gminnym",b:"statucie Miasta Gdyni",c:"Regulaminie organizacyjnym Urzędu Miasta Gdyni",d:"zarządzeniu o ich powołaniu"}},
+  {id:136,q:"Zgodnie z Regulaminem organizacyjnym UMG do zadań dyrektora urzędu należy m.in.:",ok:["a","b","c","d"],opts:{a:"zawieranie i rozwiązywanie umów o pracę z pracownikami, udzielanie urlopów, awansowanie, nagradzanie",b:"organizowanie i planowanie pracy urzędu, nadzór nad jego działalnością",c:"rozstrzyganie sporów kompetencyjnych pomiędzy pracownikami urzędu",d:"prowadzenie kontroli wewnętrznej urzędu oraz nadzór nad realizacją wniosków z kontroli zewnętrznych"}},
+  {id:137,q:"Wskaż zdanie/zdania prawdziwe (Regulamin UMG):",ok:["a","d"],opts:{a:"w sprawach niewymagających rozstrzygnięcia w formie zarządzenia lub decyzji administracyjnej prezydent zajmuje stanowisko do protokołu",b:"sposób wykonania danej uchwały określa sama rada miasta w tejże uchwale",c:"każdorazowo projekty aktów prawnych rady miasta i prezydenta przygotowuje odpowiednio Biuro Rady Miasta lub Biuro Prezydenta",d:"projekty aktów prawnych dotyczące spraw organizacyjnych i funkcjonowania urzędu muszą uzyskać opinię dyrektora urzędu przed umieszczeniem ich w porządku posiedzenia prezydenta"}},
+  {id:138,q:"Zgodnie z Regulaminem organizacyjnym UMG pisma okólne wydaje/wydają:",ok:["a","d"],opts:{a:"prezydent miasta",b:"wiceprezydenci w zakresie podległych im komórek",c:"skarbnik miasta w zakresie spraw finansowych (w tym budżetu)",d:"dyrektor urzędu"}},
+  {id:139,q:"Skargi i wnioski mogą być wnoszone:",ok:["a"],opts:{a:"w każdej, dogodnej dla wnoszącego formie dozwolonej prawem, w tym ustnie do protokołu",b:"tylko pisemnie lub za pomocą elektronicznej skrzynki podawczej",c:"tylko pisemnie lub do protokołu w Referacie Skarg i Interwencji Wydziału Organizacyjnego"}},
+  {id:140,q:"W sprawach skarg i wniosków w Urzędzie Miasta Gdyni interesantów przyjmują:",ok:["b","c","d","e"],opts:{a:"tylko prezydent miasta, wiceprezydenci, sekretarz i skarbnik",b:"prezydent miasta i wiceprezydenci",c:"sekretarz, skarbnik",d:"naczelnicy wydziałów",e:"pozostali pracownicy"}},
+  {id:141,q:"Na interpelacje radnych odpowiedzi są udzielane:",ok:["c"],opts:{a:"niezwłocznie",b:"w terminie 7 dni od dnia otrzymania interpelacji",c:"w terminie 14 dni od dnia otrzymania interpelacji",d:"w terminie 30 dni od dnia otrzymania interpelacji"}},
+  {id:142,q:"Do podpisywania odpowiedzi na interpelacje radnych upoważnieni są:",ok:["d"],opts:{a:"urzędnik sporządzający odpowiedź",b:"kierownik komórki organizacyjnej przygotowującej odpowiedź",c:"wyłącznie prezydent miasta",d:"wyłącznie prezydent miasta, wiceprezydenci, sekretarz i skarbnik"}},
+  {id:143,q:"Ogólne zasady składania i rozpatrywania petycji określa:",ok:["c"],opts:{a:"Kodeks postępowania administracyjnego",b:"ustawa o samorządzie gminnym",c:"ustawa o petycjach",d:"Statut Miasta Gdyni"}},
+  {id:144,q:"O tym, czy pismo jest skargą, wnioskiem lub petycją, decyduje:",ok:["b"],opts:{a:"wskazanie zawarte w piśmie przez interesanta (np. tytuł pisma)",b:"treść żądania, a nie jego forma zewnętrzna",c:"żadna z tych odpowiedzi nie jest prawidłowa"}},
+  {id:145,q:"Petycje składa się:",ok:["a","b"],opts:{a:"w formie pisemnej",b:"za pomocą środków komunikacji elektronicznej",c:"ustnie do protokołu"}},
+  {id:146,q:"Petycja może być złożona w interesie:",ok:["b","c"],opts:{a:"tylko publicznym",b:"podmiotu wnoszącego petycję",c:"podmiotu trzeciego – za jego zgodą",d:"tylko publicznym albo podmiotu trzeciego – za jego zgodą"}},
+  {id:147,q:"Petycja powinna być rozpatrzona:",ok:["c"],opts:{a:"bez zbędnej zwłoki, jednak nie później niż w terminie 14 dni od dnia jej złożenia",b:"bez zbędnej zwłoki, jednak nie później niż w terminie 1 miesiąca od dnia jej złożenia",c:"bez zbędnej zwłoki, jednak nie później niż w terminie 3 miesięcy od dnia jej złożenia",d:"ustala to organ w statucie"}},
+  {id:148,q:"Znak sprawy zawiera – co do zasady – następujące elementy:",ok:["a","b","c","d"],opts:{a:"oznaczenie komórki organizacyjnej",b:"symbol klasyfikacyjny z wykazu akt",c:"kolejny numer sprawy, wynikający ze spisu spraw",d:"cztery cyfry roku kalendarzowego, w którym sprawa się rozpoczęła",e:"symbol prowadzącego sprawę"}},
+  {id:149,q:"W przypadku, gdy akta spraw są tworzone w systemie tradycyjnym, komórka merytoryczna współpracująca z innymi komórkami:",ok:["a","b","c"],opts:{a:"informuje te komórki o znaku prowadzonej przez siebie sprawy",b:"dokumentacja wynikająca ze współpracy – komórki inne niż merytoryczne przekazują do akt sprawy komórki merytorycznej używając znaku sprawy komórki merytorycznej",c:"każda komórka organizacyjna może odrębnie założyć sprawę, lecz będzie ona kwalifikowana jako Bc"}},
+  {id:150,q:"Prowadzenie teczek aktowych przez okres dłuższy niż rok:",ok:["c","d"],opts:{a:"jest niedopuszczalne",b:"jest dopuszczalne bez dodatkowych warunków",c:"jest dopuszczalne w sytuacji znikomej liczby spraw założonych w ciągu roku dla danej klasy końcowej w wykazie akt",d:"wiąże się z zakładaniem dla każdego roku odrębnego spisu spraw"}},
+  {id:151,q:"Sprawę niezakończoną ostatecznie w ciągu roku:",ok:["a"],opts:{a:"załatwia się w kolejnych latach bez zmiany dotychczasowego jej znaku",b:"załatwia się w kolejnych latach przełamując znak sprawy kolejnym rokiem",c:"sprawę należy obligatoryjnie załatwić w roku, w którym się rozpoczęła"}},
+  {id:152,q:"Akta spraw ostatecznie załatwionych:",ok:["b","c"],opts:{a:"przekazuje się do archiwum zakładowego po upływie roku licząc od pierwszego stycznia roku następującego po roku zakończenia spraw",b:"przekazuje się do archiwum zakładowego po upływie dwóch lat licząc od pierwszego stycznia roku następującego po roku zakończenia spraw",c:"niezbędne do bieżącej pracy można pozostawić w komórce organizacyjnej wyłącznie na zasadzie ich wypożyczenia z archiwum zakładowego"}},
+  {id:153,q:"Instrukcja kancelaryjna:",ok:["a"],opts:{a:"nakazuje umieszczanie pieczęci urzędowej tylko na dokumentach szczególnej wagi, stanowiących podstawę do podjęcia określonych czynności prawnych",b:"nakazuje umieszczanie pieczęci urzędowej na wszystkich pismach wysyłanych z urzędu",c:"nakazuje umieszczanie pieczęci urzędowej na kopiach dokumentów składanych do akt urzędu"}},
+  {id:154,q:"Sprawy należy załatwiać w formie:",ok:["a","b","c"],opts:{a:"pisemnej",b:"dokumentu elektronicznego w rozumieniu przepisów ustawy o informatyzacji działalności podmiotów realizujących zadania publiczne",c:"ustnie, gdy przemawia za tym interes strony, a przepis prawny nie stoi temu na przeszkodzie"}},
+  {id:155,q:"Doręczenie następuje za pomocą środków komunikacji elektronicznej, jeżeli:",ok:["a","b","c","d"],opts:{a:"organ administracji publicznej wskazał taką formę doręczenia",b:"strona złożyła podanie w formie dokumentu elektronicznego przez elektroniczną skrzynkę podawczą organu",c:"strona wystąpiła do organu o doręczenie w tej formie i wskazała adres elektroniczny",d:"strona wyraziła zgodę na doręczenie pism za pomocą tych środków i wskazała adres elektroniczny"}},
+  {id:156,q:"W przypadku doręczenia pisma za pomocą środków komunikacji elektronicznej doręczenie jest skuteczne:",ok:["a","d"],opts:{a:"jeżeli adresat potwierdzi odbiór pisma najpóźniej w 14 dniu od dnia przesłania zawiadomienia o możliwości odebrania pisma",b:"jeżeli w terminie 7 dni od dnia wysłania pisma organ otrzyma wiadomość email od adresata pisma o jego doręczeniu",c:"bez dodatkowych warunków – sam fakt nadania pisma przez ePUAP gwarantuje skuteczność doręczenia",d:"w przypadku nieodebrania pisma doręczenie uważa się za dokonane po upływie 14 dni, licząc od dnia przesłania pierwszego zawiadomienia"}},
+  {id:157,q:"Jeżeli organ nie otrzyma potwierdzenia doręczenia pisma w formie UPO w terminie 7 dni:",ok:["b","c"],opts:{a:"organ pozostawia pismo w aktach sprawy ze skutkiem doręczenia",b:"organ po upływie 7 dni przesyła powtórne zawiadomienie o możliwości odebrania tego pisma",c:"w przypadku nieodebrania pisma po powtórnym zawiadomieniu doręczenie uważa się za dokonane po upływie 14 dni, licząc od dnia przesłania pierwszego zawiadomienia",d:"organ doręcza pismo za pokwitowaniem przez operatora pocztowego"}},
+  {id:158,q:"Datą wszczęcia postępowania na żądanie strony wniesione drogą elektroniczną jest:",ok:["a"],opts:{a:"dzień wprowadzenia żądania do systemu teleinformatycznego organu administracji publicznej",b:"w przypadku wprowadzenia żądania do systemu w dniu ustawowo wolnym od pracy – najbliższy następny dzień powszedni",c:"w przypadku wprowadzenia żądania do systemu w dniu powszednim, ale po godzinach pracy organu – najbliższy następny dzień powszedni"}},
+  {id:159,q:"Podanie wniesione w formie dokumentu elektronicznego:",ok:["b","c"],opts:{a:"nie zostanie przyjęte w organie administracji, ponieważ obowiązuje pisemna forma podania",b:"powinno być uwierzytelnione przez zastosowanie kwalifikowanego certyfikatu lub profilu zaufanego ePUAP",c:"powinno zawierać dane w ustalonym formacie zawartym we wzorze podania określonym w odrębnych przepisach, jeżeli te przepisy nakazują wnoszenie podań według określonego wzoru"}},
+  {id:160,q:"ePUAP (elektroniczna platforma usług administracji publicznej) to:",ok:["a"],opts:{a:"system teleinformatyczny, w którym instytucje publiczne udostępniają usługi przez pojedynczy punkt dostępowy w sieci Internet",b:"system teleinformatyczny do elektronicznego zarządzania dokumentacją umożliwiający wykonywanie w nim czynności kancelaryjnych, dokumentowanie przebiegu załatwiania spraw oraz gromadzenie i tworzenie dokumentów elektronicznych",c:"urzędowy publikator teleinformatyczny, czyli ujednolicony system stron w sieci teleinformatycznej, służący powszechnemu udostępnianiu informacji publicznej"}},
+  {id:161,q:"Jeżeli podanie jest zwolnione od opłaty skarbowej, to na podaniu:",ok:["c","d"],opts:{a:"nie trzeba robić żadnej adnotacji",b:"należy uczynić adnotację o zwolnieniu, tylko w określonych w instrukcji kancelaryjnej przypadkach",c:"należy uczynić adnotację o zwolnieniu",d:"należy podać podstawę prawną zwolnienia"}},
+  {id:162,q:"Ustawa o pracownikach samorządowych przewiduje następujące sposoby nawiązania stosunku pracy:",ok:["b","c","d"],opts:{a:"mianowanie",b:"powołanie",c:"wybór",d:"umowa o pracę"}},
+  {id:163,q:"Upoważnienie pracowników UMG do sporządzania i urzędowego poświadczania odpisów i wyciągów z dokumentów wynika:",ok:["d"],opts:{a:"bezpośrednio z Kpa",b:"z ustawy o samorządzie gminnym",c:"z ustawy o pracownikach samorządowych",d:"z Regulaminu organizacyjnego Urzędu Miasta Gdyni"}},
+  {id:164,q:"Wynagrodzenie prezydenta miasta:",ok:["c"],opts:{a:"ustalone jest w regulaminie wynagradzania",b:"ustala rada ministrów w rozporządzeniu",c:"ustala w formie uchwały rada miasta",d:"ustalone jest w ustawie o pracownikach samorządowych"}},
+  {id:165,q:"Do podstawowych trybów udzielenia zamówień publicznych zalicza się:",ok:["b","c"],opts:{a:"zamówienie z wolnej ręki",b:"przetarg ograniczony",c:"negocjacje z ogłoszeniem"}},
+  {id:166,q:"Postępowanie o udzielenie zamówienia publicznego jest:",ok:["a"],opts:{a:"jawne",b:"co do zasady tajne, choć w przypadkach określonych ustawą można ujawnić oferty",c:"jawne, może jednak zostać utajnione przez kierownika zamawiającego, na uzasadniony wniosek upoważnionego pracownika"}},
+  {id:167,q:"Ogłoszenie o przetargu nieograniczonym musi zostać umieszczone:",ok:["a","b"],opts:{a:"na stronie internetowej i w miejscu publicznie dostępnym w siedzibie zamawiającego",b:"w biuletynie zamówień publicznych",c:"w dzienniku urzędowym UE"}},
+  {id:168,q:"Umowy w sprawach zamówień publicznych:",ok:["b","c"],opts:{a:"są tajne jeżeli taka jest wola stron",b:"podlegają udostępnieniu na zasadach określonych w przepisach o dostępie do informacji publicznej",c:"co do zasady zawiera się na czas oznaczony"}},
+  {id:169,q:"Zmiany postanowień umowy w sprawie zamówienia publicznego w stosunku do oferty są:",ok:["b"],opts:{a:"bezwzględnie zakazane",b:"co do zasady zakazane, chyba że zamawiający przewidział możliwość dokonania takiej zmiany w ogłoszeniu o zamówieniu lub w SIWZ oraz określił warunki takiej zmiany",c:"dozwolone, o ile zgodę wyrazi Prezes Urzędu Zamówień Publicznych"}},
+  {id:170,q:"Zamówienie z wolnej ręki:",ok:["b","c"],opts:{a:"to podstawowy tryb udzielania zamówień publicznych",b:"to tryb, w którym negocjuje się z jednym wykonawcą",c:"może zostać udzielone po spełnieniu ściśle określonych przesłanek"}},
+  {id:171,q:"Otwarcie postępowania o zamówienie w trybie przetargu nieograniczonego w UM Gdyni wymaga:",ok:["a","b"],opts:{a:"przygotowania SIWZ",b:"zatwierdzenia przez szefa pionu dokumentu pn. Otwarcie postępowania",c:"powołania komisji przetargowej w co najmniej 7 osobowym składzie"}},
+  {id:172,q:"W postępowaniach dotyczących zamówień powyżej 30.000 zł., lecz poniżej 30.000 euro:",ok:["a","c"],opts:{a:"ma zastosowanie Instrukcja udzielania zamówień publicznych w Urzędzie Miasta Gdyni",b:"zapytanie ofertowe należy skierować do co najmniej 6 wykonawców",c:"postępowanie przeprowadza wydział prowadzący"}},
+  {id:173,q:"Dokument pn. Otwarcie postępowania:",ok:["a","b"],opts:{a:"musi zostać zatwierdzony przez naczelnika wydziału prowadzącego, radcę prawnego, skarbnika miasta, szefa pionu",b:"podlega rejestracji przez Wydział Nadzoru Właścicielskiego",c:"zawiera wskazanie zwycięzcy postępowania i uzasadnienie jego wyboru"}},
+  {id:174,q:"Dane osobowe wg RODO to:",ok:["a","b","c"],opts:{a:"np.: imię, nazwisko, numer PESEL, płeć, adres e-mail, dane o lokalizacji",b:"dane identyfikacyjne osoby fizycznej, jej dane teleadresowe, poglądy polityczne, dane biometryczne",c:"dane zawierające informacje o osobach fizycznych przetwarzane elektronicznie",d:"takie dane, które pozwalają zidentyfikować osobę fizyczną"}},
+  {id:175,q:"Główne zasady RODO stosowane przy przetwarzaniu danych osób fizycznych to:",ok:["a","b","d"],opts:{a:"prawidłowość, zgodność z prawem i przejrzystość",b:"integralność, odpowiedzialność i poufność",c:"ograniczenie przechowywania i aktualizacja danych",d:"ograniczenie celu i minimalizacja danych"}},
+  {id:176,q:"Zgodnie z art. 6 RODO przetwarzanie danych osobowych jest zgodne z prawem, gdy:",ok:["b","c"],opts:{a:"dane osobowe są przetwarzane na podstawie pełnomocnictwa",b:"osoba/osoby wyraziła zgodę na przetwarzanie swoich danych osobowych w konkretnym celu",c:"przetwarzanie danych jest konieczne do wykonania obowiązku prawnego ciążącego na administratorze",d:"dane osobowe zostały udostępnione administratorowi przed wejściem w życie przepisów RODO"}},
+  {id:177,q:"Przetwarzanie danych osobowych jest zgodne z prawem, gdy spełnione są m.in. warunki:",ok:["b","c"],opts:{a:"dane osobowe są przetwarzane na podstawie pełnomocnictwa",b:"osoba/osoby wyraziła zgodę na przetwarzanie swoich danych osobowych w konkretnym celu",c:"przetwarzanie danych jest konieczne do wykonania obowiązku prawnego ciążącego na administratorze",d:"dane osobowe zostały udostępnione administratorowi przed wejściem w życie przepisów RODO"}},
+  {id:178,q:"Wskaż normę, która określa międzynarodowy standard zarządzania bezpieczeństwem informacji:",ok:["e"],opts:{a:"ISO 27004",b:"ISO 17799",c:"ISO 27031",d:"ISO 24762",e:"ISO 27001"}},
+  {id:179,q:"Zasada jawności postępowania przejawia się:",ok:["c"],opts:{a:"Przekazywaniu każdej istotnej informacji Prezesowi Urzędu Zamówień publicznych",b:"upublicznieniu informacji o zamówieniu",c:"jawności protokołu postępowania"}},
+];
+
+let isDark = true;
+let flashIdx = 0;
+let quizIdx = 0;
+let quizSelected = [];
+let quizScore = {c:0, t:0};
+
+function $(id){ return document.getElementById(id); }
+
+function show(id){
+  ['screen-home','screen-flash','screen-quiz','screen-done'].forEach(s => $(s).classList.add('hidden'));
+  $(id).classList.remove('hidden');
+}
+
+function showHome(){ show('screen-home'); }
+
+function toggleDark(){
+  isDark = !isDark;
+  document.body.className = isDark ? 'dark' : 'light';
+  document.querySelectorAll('.icon-btn').forEach(b => b.textContent = isDark ? '☀️' : '🌙');
+}
+
+// ── FLASH ──
+function startFlash(){
+  flashIdx = 0;
+  show('screen-flash');
+  renderFlash();
+}
+
+function renderFlash(){
+  const cur = Q[flashIdx];
+  const pct = ((flashIdx+1)/Q.length*100).toFixed(1);
+  $('flash-prog').style.width = pct+'%';
+  $('flash-prog-label').textContent = (flashIdx+1)+' / '+Q.length;
+  $('flash-num').textContent = 'PYTANIE #'+cur.id;
+  $('flash-q').textContent = cur.q;
+  $('flash-reveal-btn').classList.remove('hidden');
+  $('flash-answer').classList.add('hidden');
+  $('flash-next-btn').textContent = flashIdx+1 >= Q.length ? '✓ Koniec' : 'Dalej →';
+}
+
+function revealFlash(){
+  const cur = Q[flashIdx];
+  $('flash-reveal-btn').classList.add('hidden');
+  let html = '';
+  cur.ok.forEach(l => {
+    html += '<div class="answer-item"><span>✓</span><span>'+l+') '+cur.opts[l]+'</span></div>';
+  });
+  $('flash-ans-box').innerHTML = html;
+  $('flash-answer').classList.remove('hidden');
+}
+
+function flashNext(){
+  if(flashIdx+1 >= Q.length){ showHome(); return; }
+  flashIdx++;
+  renderFlash();
+}
+
+function flashPrev(){
+  if(flashIdx > 0){ flashIdx--; renderFlash(); }
+}
+
+// ── QUIZ ──
+function startQuiz(){
+  quizIdx = 0;
+  quizSelected = [];
+  quizScore = {c:0, t:0};
+  show('screen-quiz');
+  renderQuiz();
+}
+
+function renderQuiz(){
+  const cur = Q[quizIdx];
+  const pct = ((quizIdx+1)/Q.length*100).toFixed(1);
+  $('quiz-prog').style.width = pct+'%';
+  $('quiz-prog-label').textContent = (quizIdx+1)+' / '+Q.length;
+  $('quiz-score-label').textContent = '🧠 Quiz  ✓'+quizScore.c+'/'+quizScore.t;
+  const multi = cur.ok.length > 1;
+  $('quiz-num').textContent = 'PYTANIE #'+cur.id+(multi ? ' (wybierz '+cur.ok.length+')' : '');
+  $('quiz-q').textContent = cur.q;
+
+  let html = '';
+  Object.keys(cur.opts).forEach(l => {
+    html += '<div class="opt" id="opt-'+l+'" onclick="toggleOpt(\''+l+'\')">'
+      +'<span class="opt-letter">'+l+')</span>'
+      +'<span class="opt-text" id="opt-text-'+l+'">'+cur.opts[l]+'</span>'
+      +'</div>';
+  });
+  $('quiz-opts').innerHTML = html;
+
+  const btn = $('quiz-check-btn');
+  btn.classList.remove('hidden');
+  btn.disabled = true;
+  btn.style.opacity = '0.4';
+  $('quiz-result-box').classList.add('hidden');
+  quizSelected = [];
+}
+
+function toggleOpt(l){
+  const cur = Q[quizIdx];
+  const multi = cur.ok.length > 1;
+  if(multi){
+    const i = quizSelected.indexOf(l);
+    if(i >= 0) quizSelected.splice(i,1);
+    else quizSelected.push(l);
+  } else {
+    quizSelected = [l];
+    document.querySelectorAll('.opt').forEach(el => el.classList.remove('selected'));
+  }
+  const el = document.getElementById('opt-'+l);
+  if(quizSelected.includes(l)) el.classList.add('selected');
+  else el.classList.remove('selected');
+
+  const btn = $('quiz-check-btn');
+  btn.disabled = quizSelected.length === 0;
+  btn.style.opacity = quizSelected.length ? '1' : '0.4';
+}
+
+function checkQuiz(){
+  const cur = Q[quizIdx];
+  const isOk = cur.ok.length === quizSelected.length && cur.ok.every(l => quizSelected.includes(l));
+  quizScore.t++;
+  if(isOk) quizScore.c++;
+  $('quiz-score-label').textContent = '🧠 Quiz  ✓'+quizScore.c+'/'+quizScore.t;
+
+  Object.keys(cur.opts).forEach(l => {
+    const el = document.getElementById('opt-'+l);
+    el.classList.remove('selected');
+    if(cur.ok.includes(l)){
+      el.classList.add('correct');
+      document.getElementById('opt-text-'+l).innerHTML = '<span class="correct-mark">✓</span>'+cur.opts[l];
+    } else if(quizSelected.includes(l)){
+      el.classList.add('wrong');
+      document.getElementById('opt-text-'+l).innerHTML = '<span class="wrong-mark">✗</span>'+cur.opts[l];
+    }
+  });
+
+  $('quiz-check-btn').classList.add('hidden');
+  let html = '';
+  cur.ok.forEach(l => { html += '<div class="answer-item"><span>✓</span><span>'+l+') '+cur.opts[l]+'</span></div>'; });
+  $('quiz-correct-list').innerHTML = html;
+  $('quiz-result-box').classList.remove('hidden');
+  $('quiz-next-btn').textContent = quizIdx+1 >= Q.length ? 'Zakończ quiz' : 'Następne →';
+}
+
+function quizNext(){
+  if(quizIdx+1 >= Q.length){ showDone(); return; }
+  quizIdx++;
+  renderQuiz();
+}
+
+function showDone(){
+  show('screen-done');
+  const pct = Math.round(quizScore.c/quizScore.t*100);
+  $('done-emoji').textContent = pct>=80?'🎉':pct>=50?'👍':'📚';
+  $('done-pct').textContent = pct+'%';
+  $('done-pct').style.color = pct>=80?'#22c55e':pct>=50?'#f59e0b':'#ef4444';
+  $('done-sub').textContent = quizScore.c+' / '+quizScore.t+' poprawnych';
+}
+</script>
+</body>
+</html>
